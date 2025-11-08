@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <title>Avaliação de Português 3.º ciclo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --bg: #f3f4f6;
+            --panel: #ffffff;
+            --accent: #0061a8;
+            --accent-light: #e0f0ff;
+            --danger: #b91c1c;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --radius: 12px;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: #fff;
+            padding: 10px 14px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        header h1 {
+            font-size: 1rem;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        header small {
+            color: var(--muted);
+            display: block;
+            margin-top: 2px;
+        }
+
+        .semestres {
+            margin-left: auto;
+            display: flex;
+            gap: 6px;
+        }
+
+        .semestres button {
+            background: #fff;
+            border: 1px solid #d1d5db;
+            border-radius: 9999px;
+            padding: 4px 16px;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .semestres button.ativo {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+            font-weight: 600;
+        }
+
+        main {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 290px 330px 1fr;
+            gap: 10px;
+            padding: 10px;
+            height: calc(100vh - 55px);
+        }
+
+        .painel {
+            background: var(--panel);
+            border-radius: var(--radius);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            box-shadow: var(--shadow);
+        }
+
+        .titulo {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lista-turmas {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            overflow-y: auto;
+        }
+
+        .turma {
+            background: #fff;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            padding: 6px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .turma:hover {
+            border-color: #9ca3af;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .turma.ativa {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .turma-dados {
+            /* flex-grow: 1; */
+            margin-right: 8px;
+        }
+
+        .turma-botoes {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .turma small {
+            color: var(--muted);
+            font-size: 0.72rem;
+        }
+
+        .botoes-h {
+            display: flex;
+            gap: 6px;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font-family: inherit;
+        }
+
+        .btn,
+        .btn-sec {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover,
+        .btn-sec:hover {
+            transform: translateY(-1px);
+            opacity: 0.95;
+        }
+
+        .btn-sec:hover {
+             border-color: #9ca3af;
+             background-color: #f9fafb;
+        }
+
+        /* Estilo para botões de ação na tabela */
+        .tabela-avaliacoes .btn-icon {
+            width: 24px;
+            height: 24px;
+            padding: 4px;
+        }
+        .tabela-avaliacoes .btn-icon .icon-svg {
+            width: 14px;
+            height: 14px;
+        }
+        .tabela-avaliacoes td:last-child {
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        #graficoAluno {
+            width: 100%;
+            height: 190px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+        }
+
+        .rodape {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .oculto {
+            display: none;
+        }
+
+        .modal-fundo {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.4);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+
+        .modal {
+            background: #fff;
+            border-radius: 10px;
+            padding: 12px;
+            width: min(720px, 95vw);
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-md);
+        }
+
+        .info {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-size: 0.7rem;
+            margin-bottom: 6px;
+        }
+
+        /* --- NOVO CSS para Pesquisa --- */
+        .campo-pesquisa {
+            position: relative;
+            margin-bottom: 8px;
+        }
+        .campo-pesquisa input {
+            width: 100%;
+            padding-left: 30px; /* Espaço para o ícone */
+            font-size: 0.8rem;
+        }
+        .campo-pesquisa .icon-svg {
+            position: absolute;
+            left: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            stroke: var(--muted);
+        }
+        /* --- FIM NOVO CSS --- */
+
+        @media (max-width: 1100px) {
+            main {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .alunos-grid {
+                max-height: 220px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div>
+            <h1>Avaliação de Português (3.º ciclo)</h1>
+            <small>Registo rápido. Pesos por parâmetro. Semestres. Importação e exportação. Offline.</small>
+        </div>
+        <div class="semestres">
+            <button id="btnSem1" class="ativo" data-sem="1">1.º semestre</button>
+            <button id="btnSem2" data-sem="2">2.º semestre</button>
+        </div>
+    </header>
+    <main>
+        <section class="painel" id="painelTurmas">
+            <div class="titulo">
+                <span>Turmas</span>
+                <div class="botoes-h">
+                    <button class="btn" id="btnNovaTurma">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        Nova
+                    </button>
+                    <button class="btn-sec" id="btnImportarTurmas">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        Importar
+                    </button>
+                </div>
+            </div>
+            <div class="lista-turmas" id="listaTurmas"></div>
+            <hr style="margin:10px 0;border:0;border-top:1px solid #e5e7eb;">
+            <div class="titulo">
+                <span>Parâmetros da turma</span>
+                <button class="btn-sec" id="btnEditarParametros">
+                     <svg class="icon-svg" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L18.5 2.5z"></path></svg>
+                    Editar
+                </button>
+            </div>
+            <div id="listaParametros"></div>
+            <hr style="margin:10px 0;border:0;border-top:1px solid #e5e7eb;">
+            <div class="titulo">
+                <span>Backup</span>
+            </div>
+            <div class="botoes-h">
+                <button class="btn-sec" id="btnExportarBackup">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Exportar backup
+                </button>
+                <label class="btn-sec" style="cursor:pointer;">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    Importar backup
+                    <input type="file" id="inputImportarBackup" class="oculto" accept=".json">
+                </label>
+            </div>
+        </section>
+
+        <section class="painel" id="painelAlunos">
+            <div class="titulo">
+                <span>Alunos</span>
+                <div class="botoes-h">
+                    <button class="btn" id="btnNovoAluno">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        Novo
+                    </button>
+                    <button class="btn-sec" id="btnImportarAlunosTurma">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        Importar
+                    </button>
+                    <button class="btn-sec" id="btnExportarResultadosTurma">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Exportar turma
+                    </button>
+                </div>
+            </div>
+            <!-- NOVO CAMPO DE PESQUISA -->
+            <div class="campo-pesquisa">
+                 <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="pesquisaAlunos" placeholder="Pesquisar aluno por nome ou número...">
+            </div>
+            <!-- FIM NOVO CAMPO DE PESQUISA -->
+            <div id="tituloTurmaAtual" style="color:var(--muted);font-size:0.7rem;margin-bottom:4px;">Sem turma
+                selecionada</div>
+            <div class="alunos-grid" id="listaAlunos"></div>
+        </section>
+
+        <section class="painel" id="painelAvaliacao">
+            <div class="titulo">
+                <div> <!-- Wrapper para Título e Média -->
+                    <span id="alunoSelecionadoTituloEl" style="font-size: 1rem;">Selecione um aluno</span>
+                    <span id="mediaSemestreAlunoEl" style="font-size: 0.8rem; font-weight: 600; color: var(--accent); display: block; margin-top: 2px;">Média do Semestre: —</span>
+                </div>
+                <button class="btn-sec btn-danger" id="btnApagarAvaliacaoAluno">
+                     <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    Apagar registos
+                </button>
+            </div>
+            <form id="formAvaliacao">
+                <div class="form-aval">
+                    <div class="campo">
+                        <label for="dataAvaliacao">Data</label>
+                        <input type="date" id="dataAvaliacao">
+                    </div>
+                    <div class="campo">
+                        <label for="observacoes">Observações</label>
+                        <textarea id="observacoes"
+                            placeholder="Registe oralidade, participação, dificuldades..."></textarea>
+                    </div>
+                </div>
+                <div class="param-lista" id="inputsParametros"></div>
+                <div style="margin-top:6px;" class="flex-between">
+                    <button type="button" class="btn" id="btnRegistarAvaliacao">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        Registar avaliação
+                    </button>
+                    <!-- NOVOS BOTÕES DE EDIÇÃO -->
+                    <button type="button" class="btn" id="btnGuardarEdicao" style="display:none;">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                        Guardar Alterações
+                    </button>
+                    <button type="button" class="btn-sec" id="btnCancelarEdicao" style="display:none;">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        Cancelar Edição
+                    </button>
+                    <!-- FIM NOVOS BOTÕES -->
+
+                    <div id="notaFinalAtual" style="font-size:0.9rem;font-weight:600;">Nota calculada: —</div>
+                </div>
+            </form>
+            <hr style="margin:10px 0;border:0;border-top:1px solid #e5e7eb;">
+            <div class="flex-between" style="margin-bottom:4px;">
+                <span style="font-weight:600;">Registos do semestre</span>
+                <button class="btn-sec" id="btnExportarAluno">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Exportar aluno
+                </button>
+            </div>
+            <div style="overflow-y:auto;max-height:140px;">
+                <table class="tabela-avaliacoes" id="tabelaAvaliacoes">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Parâmetros</th>
+                            <th>Nota</th>
+                            <th>Obs</th>
+                            <th>Ações</th> <!-- NOVA COLUNA -->
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="5">Sem dados.</td> <!-- Colspan atualizado -->
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <hr style="margin:10px 0;border:0;border-top:1px solid #e5e7eb;">
+            <span style="font-weight:600;margin-bottom:2px;">Gráfico do aluno (médias por parâmetro)</span>
+            <canvas id="graficoAluno" width="520" height="190"></canvas>
+        </section>
+    </main>
+
+    <!-- Modal Nova Turma -->
+    <div class="modal-fundo" id="modalTurma">
+        <div class="modal">
+            <div class="titulo">
+                <span id="modalTurmaTitulo">Nova turma</span>
+                <button class="btn-sec" onclick="fecharModalTurma()">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    Fechar
+                </button>
+            </div>
+            <div class="campo">
+                <label>Nome da turma</label>
+                <input type="text" id="novaTurmaNome" placeholder="Ex.: 7.º A">
+            </div>
+            <div class="campo">
+                <label>Ano de escolaridade</label>
+                <select id="novaTurmaAno">
+                    <option value="7.º">7.º</option>
+                    <option value="8.º">8.º</option>
+                    <option value="9.º">9.º</option>
+                </select>
+            </div>
+            <div style="margin-top:10px;">
+                <button class="btn" onclick="guardarTurma()">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                    Guardar turma
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Novo Aluno -->
+    <div class="modal-fundo" id="modalAluno">
+        <div class="modal">
+            <div class="titulo">
+                <span id="modalAlunoTitulo">Novo aluno</span>
+                <button class="btn-sec" onclick="fecharModalAluno()">
+                     <svg class="icon-svg" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    Fechar
+                </button>
+            </div>
+            <div class="campo">
+                <label>Número</label>
+                <input type="number" id="novoAlunoNumero" min="1" step="1">
+            </div>
+            <div class="campo">
+                <label>Nome</label>
+                <input type="text" id="novoAlunoNome" placeholder="Nome completo">
+            </div>
+            <div style="margin-top:10px;">
+                <button class="btn" onclick="guardarAluno()">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                    Guardar aluno
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Importar Turmas (REPOSTO) -->
+    <div class="modal-fundo" id="modalImportar">
+        <div class="modal">
+            <div class="titulo">
+                <span>Importar turmas (CSV)</span>
+                <button class="btn-sec" onclick="fecharModalImportar()">
+                     <svg class="icon-svg" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    Fechar
+                </button>
+            </div>
+            <div class="info">
+                Formato sugerido (um aluno por linha): turma;numero;nome
+                <br>7.º A;1;Ana Silva
+                <br>7.º A;2;Bruno Costa
+                <br>8.º B;1;Carlos Ramos
+                <br>Usa ; ou , como separador.
+            </div>
+            <textarea id="textoImportar" style="width:100%;min-height:200px;"></textarea>
+            <div style="margin-top:10px;">
+                <button class="btn" onclick="executarImportacao()">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    Importar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Parâmetros (REPOSTO) -->
+    <div class="modal-fundo" id="modalParametros">
+        <div class="modal">
+            <div class="titulo">
+                <span>Parâmetros de avaliação da turma</span>
+                <button class="btn-sec" onclick="fecharModalParametros()">
+                     <svg class="icon-svg" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    Fechar
+                </button>
+            </div>
+            <div class="info">
+                Avaliação a 20 valores. Pesos somam 100.
+            </div>
+            <div id="editorParametros"></div>
+            <div style="margin-top:10px;display:flex;gap:6px;">
+                <button class="btn" onclick="guardarParametrosTurma()">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                    Guardar
+                </button>
+                <button class="btn-sec" onclick="adicionarParametroEditor()">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    Adicionar parâmetro
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Modal Importar Alunos -->
+    <div class="modal-fundo" id="modalImportarAlunos">
+        <div class="modal">
+            <div class="titulo">
+                <span>Importar Alunos para a Turma</span>
+                <button class="btn-sec" onclick="fecharModalImportarAlunos()">
+                     <svg class="icon-svg" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    Fechar
+                </button>
+            </div>
+            <div class="info">
+                Cole a lista de alunos (um por linha) no formato: <strong>número;nome</strong>
+                <br>Ex: 4;David Martins
+                <br>Ex: 5;Eliana Sousa
+                <br>Usa ; ou , como separador.
+            </div>
+            <textarea id="textoImportarAlunos" style="width:100%;min-height:200px;"></textarea>
+            <div style="margin-top:10px;">
+                <button class="btn" onclick="executarImportacaoAlunos()">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    Importar Alunos
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Alerta (Substitui alert()) -->
+    <div class="modal-fundo" id="modalAlerta">
+        <div class="modal" style="width: min(400px, 90vw);">
+            <div class="titulo">
+                <span id="modalAlertaTitulo">Aviso</span>
+            </div>
+            <p id="modalAlertaMensagem" style="font-size: 0.85rem; margin-top: 10px; margin-bottom: 15px;"></p>
+            <div style="margin-top:10px; display: flex; justify-content: flex-end;">
+                <button class="btn" onclick="fecharModalAlerta()">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Confirmação (Substitui confirm()) -->
+    <div class="modal-fundo" id="modalConfirmar">
+        <div class="modal" style="width: min(450px, 90vw);">
+            <div class="titulo">
+                <span id="modalConfirmarTitulo">Confirmar</span>
+            </div>
+            <p id="modalConfirmarMensagem" style="font-size: 0.85rem; margin-top: 10px; margin-bottom: 15px;"></p>
+            <div style="margin-top:10px; display: flex; justify-content: flex-end; gap: 8px;">
+                <button class="btn-sec" onclick="fecharModalConfirmar(false)">
+                     <svg class="icon-svg" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    Cancelar
+                </button>
+                <button class="btn btn-danger" id="btnModalConfirmarAcao">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // chave de armazenamento
+        const STORAGE_KEY = "avaliacao_portugues_3ciclo_v1";
+
+        // dados em memória
+        let appData = {
+            versao: 1,
+            semestreAtual: "1",
+            turmas: [],
+            parametrosDefault: [
+                { id: "oralidade", nome: "Oralidade", peso: 25 },
+                { id: "leitura", nome: "Leitura", peso: 20 },
+                { id: "escrita", nome: "Escrita", peso: 25 },
+                { id: "gramatica", nome: "Gramática", peso: 15 },
+                { id: "projeto", nome: "Projeto/Autonomia", peso: 15 }
+            ],
+            ultimaTurmaId: null,
+            ultimoAlunoId: null
+        };
+
+        let onConfirmCallback = null;
+        let idTurmaEmEdicao = null;
+        let idAlunoEmEdicao = null;
+        let idRegistoEmEdicao = null; // <-- NOVO
+
+        function gerarId(prefixo) {
+            return prefixo + "_" + Math.random().toString(36).substring(2, 9);
+        }
+
+        function carregarDados() {
+            const guardado = localStorage.getItem(STORAGE_KEY);
+            if (guardado) {
+                try {
+                    const obj = JSON.parse(guardado);
+                    appData = obj;
+                } catch (e) {
+                    console.warn("Dados corrompidos. A iniciar em branco.");
+                }
+            }
+        }
+
+        function guardarDados() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        }
+
+        // inicialização
+        carregarDados();
+
+        const listaTurmasEl = document.getElementById("listaTurmas");
+        const listaAlunosEl = document.getElementById("listaAlunos");
+        const listaParametrosEl = document.getElementById("listaParametros");
+        const inputsParametrosEl = document.getElementById("inputsParametros");
+        const tabelaAvaliacoesEl = document.getElementById("tabelaAvaliacoes").querySelector("tbody");
+        const alunoSelecionadoTituloEl = document.getElementById("alunoSelecionadoTituloEl");
+        const tituloTurmaAtualEl = document.getElementById("tituloTurmaAtual");
+        const notaFinalAtualEl = document.getElementById("notaFinalAtual");
+        const mediaSemestreAlunoEl = document.getElementById("mediaSemestreAlunoEl"); 
+        const pesquisaAlunosEl = document.getElementById("pesquisaAlunos"); 
+        const dataAvaliacaoEl = document.getElementById("dataAvaliacao");
+        const observacoesEl = document.getElementById("observacoes");
+        // NOVOS BOTÕES DE FORMULÁRIO
+        const btnRegistarAvaliacaoEl = document.getElementById("btnRegistarAvaliacao");
+        const btnGuardarEdicaoEl = document.getElementById("btnGuardarEdicao");
+        const btnCancelarEdicaoEl = document.getElementById("btnCancelarEdicao");
+
+        let turmaAtual = null;
+        let alunoAtual = null;
+
+        // se não houver turmas, criar uma de exemplo
+        if (appData.turmas.length === 0) {
+            const t1 = {
+                id: gerarId("turma"),
+                nome: "7.º A",
+                ano: "7.º",
+                parametros: null,
+                alunos: [
+                    { id: gerarId("aluno"), numero: 1, nome: "Ana Silva" },
+                    { id: gerarId("aluno"), numero: 2, nome: "Bruno Costa" },
+                    { id: gerarId("aluno"), numero: 3, nome: "Carla Nunes" }
+                ],
+                avaliacoes: {} // chave: alunoId -> array de registos
+            };
+            appData.turmas.push(t1);
+            appData.ultimaTurmaId = t1.id;
+            appData.ultimoAlunoId = t1.alunos[0].id;
+            guardarDados();
+        }
+
+        // --- Funções de Modais Personalizados ---
+
+        function mostrarAlerta(titulo, mensagem) {
+            document.getElementById("modalAlertaTitulo").textContent = titulo || "Aviso";
+            document.getElementById("modalAlertaMensagem").textContent = mensagem;
+            document.getElementById("modalAlerta").style.display = "flex";
+        }
+
+        function fecharModalAlerta() {
+            document.getElementById("modalAlerta").style.display = "none";
+        }
+
+        function mostrarConfirmacao(titulo, mensagem, onConfirm) {
+            document.getElementById("modalConfirmarTitulo").textContent = titulo || "Confirmar";
+            document.getElementById("modalConfirmarMensagem").textContent = mensagem;
+            onConfirmCallback = onConfirm; // Armazena o callback
+            document.getElementById("modalConfirmar").style.display = "flex";
+        }
+
+        function fecharModalConfirmar(confirmado) {
+            document.getElementById("modalConfirmar").style.display = "none";
+            if (confirmado && typeof onConfirmCallback === 'function') {
+                onConfirmCallback(); // Executa o callback
+            }
+            onConfirmCallback = null; // Limpa o callback
+        }
+
+        document.getElementById("btnModalConfirmarAcao").addEventListener("click", () => fecharModalConfirmar(true));
+
+
+        // --- Lógica da Aplicação ---
+
+        // definir semestre inicial
+        document.getElementById("btnSem1").addEventListener("click", function () {
+            appData.semestreAtual = "1";
+            document.getElementById("btnSem1").classList.add("ativo");
+            document.getElementById("btnSem2").classList.remove("ativo");
+            guardarDados();
+            atualizarTudo();
+        });
+        document.getElementById("btnSem2").addEventListener("click", function () {
+            appData.semestreAtual = "2";
+            document.getElementById("btnSem2").classList.add("ativo");
+            document.getElementById("btnSem1").classList.remove("ativo");
+            guardarDados();
+            atualizarTudo();
+        });
+
+        // --- Novas funções para Importar Alunos ---
+
+        document.getElementById("btnImportarAlunosTurma").addEventListener("click", () => {
+            if (!turmaAtual) {
+                mostrarAlerta("Ação inválida", "Selecione primeiro uma turma.");
+                return;
+            }
+            document.getElementById("textoImportarAlunos").value = "";
+            document.getElementById("modalImportarAlunos").style.display = "flex";
+        });
+
+        function fecharModalImportarAlunos() {
+            document.getElementById("modalImportarAlunos").style.display = "none";
+        }
+
+        function executarImportacaoAlunos() {
+            if (!turmaAtual) {
+                mostrarAlerta("Erro", "Nenhuma turma selecionada.");
+                return;
+            }
+            const texto = document.getElementById("textoImportarAlunos").value.trim();
+            if (!texto) {
+                mostrarAlerta("Dados em falta", "Cole a lista de alunos na área indicada.");
+                return;
+            }
+
+            const linhas = texto.split(/\r?\n/).filter(l => l.trim() !== "");
+            let novosAlunos = 0;
+
+            linhas.forEach(l => {
+                const partes = l.split(";");
+                let p = partes;
+                if (partes.length < 2) {
+                    const partes2 = l.split(",");
+                    p = partes2;
+                }
+                if (p.length < 2) return; // Ignora linhas mal formatadas
+
+                const numero = parseInt(p[0].trim(), 10);
+                const nome = p[1].trim();
+
+                if (nome) {
+                    turmaAtual.alunos.push({
+                        id: gerarId("aluno"),
+                        numero: isNaN(numero) ? null : numero,
+                        nome: nome
+                    });
+                    novosAlunos++;
+                }
+            });
+
+            if (novosAlunos > 0) {
+                guardarDados();
+                mostrarAlunos();
+                mostrarAlerta("Sucesso", `${novosAlunos} alunos foram importados para a turma ${turmaAtual.nome}.`);
+            } else {
+                mostrarAlerta("Aviso", "Nenhum aluno foi importado. Verifique o formato do texto.");
+            }
+
+            fecharModalImportarAlunos();
+        }
+
+
+        function obterTurmaPorId(id) {
+            return appData.turmas.find(t => t.id === id) || null;
+        }
+
+        function obterParametrosDaTurma(turma) {
+            if (turma && turma.parametros && turma.parametros.length > 0) {
+                return turma.parametros;
+            }
+            return appData.parametrosDefault;
+        }
+
+        function mostrarTurmas() {
+            listaTurmasEl.innerHTML = "";
+            appData.turmas.forEach(turma => {
+                const div = document.createElement("div");
+                div.className = "turma" + (turmaAtual && turmaAtual.id === turma.id ? " ativa" : "");
+                div.innerHTML = `
+                    <div class="turma-dados">
+                        <div>${turma.nome}</div>
+                        <small>${turma.ano} • ${turma.alunos.length} aluno(s)</small>
+                    </div>
+                    <div class="turma-botoes">
+                        <button class="btn-sec btn-icon btn-editar-turma" data-id="${turma.id}" title="Editar Turma">
+                            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L18.5 2.5z"></path></svg>
+                        </button>
+                        <button class="btn-sec btn-icon btn-danger btn-apagar-turma" data-id="${turma.id}" title="Apagar Turma">
+                            <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </div>
+                `;
+                div.addEventListener("click", (e) => {
+                    if (e.target.closest("button")) return; 
+                    selecionarTurma(turma.id);
+                }); 
+                
+                div.querySelector(".btn-editar-turma").addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    abrirModalEditarTurma(turma.id);
+                });
+                div.querySelector(".btn-apagar-turma").addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    removerTurma(turma.id);
+                });
+
+                listaTurmasEl.appendChild(div);
+            });
+        }
+
+        function selecionarTurma(id) {
+            turmaAtual = obterTurmaPorId(id);
+            appData.ultimaTurmaId = id;
+            guardarDados();
+            mostrarTurmas();
+            mostrarAlunos();
+            mostrarParametrosTurma();
+            // Desselecionar aluno ao mudar de turma
+            alunoAtual = null;
+            appData.ultimoAlunoId = null;
+            alunoSelecionadoTituloEl.textContent = "Selecione um aluno";
+            mostrarMediaSemestre(null); 
+            tabelaAvaliacoesEl.innerHTML = "<tr><td colspan='5'>Sem dados.</td></tr>"; // Colspan atualizado
+            desenharGrafico(null);
+            mostrarFormularioAvaliacao();
+            pesquisaAlunosEl.value = ""; 
+        }
+
+        function removerTurma(id) {
+            mostrarConfirmacao("Apagar Turma", "Tem a certeza que deseja apagar esta turma e todos os respetivos registos? Esta ação é irreversível.", () => {
+                appData.turmas = appData.turmas.filter(t => t.id !== id);
+                if (turmaAtual && turmaAtual.id === id) {
+                    turmaAtual = null;
+                    appData.ultimaTurmaId = null;
+                    if (appData.turmas.length > 0) {
+                        selecionarTurma(appData.turmas[0].id);
+                    } else {
+                        // Limpa tudo se não houver mais turmas
+                        mostrarAlunos();
+                        mostrarParametrosTurma();
+                        alunoAtual = null;
+                        alunoSelecionadoTituloEl.textContent = "Selecione um aluno";
+                        mostrarMediaSemestre(null);
+                        tabelaAvaliacoesEl.innerHTML = "<tr><td colspan='5'>Sem dados.</td></tr>"; // Colspan atualizado
+                        desenharGrafico(null);
+                    }
+                }
+                guardarDados();
+                mostrarTurmas();
+            });
+        }
+
+        function mostrarAlunos() {
+            listaAlunosEl.innerHTML = "";
+            if (!turmaAtual) {
+                tituloTurmaAtualEl.textContent = "Sem turma selecionada";
+                pesquisaAlunosEl.value = ""; // <-- NOVO (Limpar pesquisa)
+                return;
+            }
+            tituloTurmaAtualEl.textContent = turmaAtual.nome + " (" + turmaAtual.ano + ")";
+
+            // --- LÓGICA DE FILTRO ADICIONADA ---
+            const termoPesquisa = pesquisaAlunosEl.value.trim().toLowerCase();
+            const alunosFiltrados = turmaAtual.alunos.filter(aluno => {
+                if (termoPesquisa === "") return true;
+                const nome = aluno.nome.toLowerCase();
+                const numero = String(aluno.numero || "");
+                return nome.includes(termoPesquisa) || numero.includes(termoPesquisa);
+            });
+            // --- FIM DA LÓGICA DE FILTRO ---
+
+            alunosFiltrados // <-- Modificado de turmaAtual.alunos para alunosFiltrados
+                .sort((a, b) => (a.numero || 999) - (b.numero || 999)) // 999 para sem número ir para o fim
+                .forEach(aluno => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "aluno-btn" + (alunoAtual && alunoAtual.id === aluno.id ? " selecionado" : "");
+                    btn.innerHTML = `
+                        <div class="aluno-btn-botoes">
+                            <button class="btn-sec btn-icon btn-editar-aluno" data-id="${aluno.id}" title="Editar Aluno">
+                                <svg class="icon-svg" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L18.5 2.5z"></path></svg>
+                            </button>
+                            <button class="btn-sec btn-icon btn-danger btn-apagar-aluno" data-id="${aluno.id}" title="Apagar Aluno">
+                                <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                            </button>
+                        </div>
+                        <small>N.º ${aluno.numero || "-"}</small>
+                        <strong>${aluno.nome}</strong>
+                    `;
+                    btn.addEventListener("click", (e) => {
+                         // CORREÇÃO: Ignorar apenas cliques nos botões internos, não no botão principal
+                         if (e.target.closest(".btn-editar-aluno") || e.target.closest(".btn-apagar-aluno")) {
+                            return; 
+                         }
+                        selecionarAluno(aluno.id);
+                    });
+
+                    btn.querySelector(".btn-editar-aluno").addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        abrirModalEditarAluno(aluno.id);
+                    });
+                    btn.querySelector(".btn-apagar-aluno").addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        removerAluno(aluno.id);
+                    });
+
+                    listaAlunosEl.appendChild(btn);
+                });
+        }
+
+        function removerAluno(alunoId) {
+            if (!turmaAtual) return;
+            const aluno = turmaAtual.alunos.find(a => a.id === alunoId);
+            if (!aluno) return;
+
+            mostrarConfirmacao("Apagar Aluno", `Tem a certeza que deseja apagar o aluno "${aluno.nome}" e todos os seus registos? Esta ação é irreversível.`, () => {
+                turmaAtual.alunos = turmaAtual.alunos.filter(a => a.id !== alunoId);
+                
+                if (turmaAtual.avaliacoes && turmaAtual.avaliacoes[alunoId]) {
+                    delete turmaAtual.avaliacoes[alunoId];
+                }
+
+                if (alunoAtual && alunoAtual.id === alunoId) {
+                    alunoAtual = null;
+                    appData.ultimoAlunoId = null;
+                    alunoSelecionadoTituloEl.textContent = "Selecione um aluno";
+                    mostrarMediaSemestre(null); 
+                    tabelaAvaliacoesEl.innerHTML = "<tr><td colspan='5'>Sem dados.</td></tr>"; // Colspan atualizado
+                    desenharGrafico(null);
+                    mostrarFormularioAvaliacao();
+                }
+
+                guardarDados();
+                mostrarAlunos();
+                mostrarTurmas(); // Para atualizar contagem de alunos
+            });
+        }
+
+        function selecionarAluno(alunoId) {
+            if (!turmaAtual) return;
+            const al = turmaAtual.alunos.find(a => a.id === alunoId);
+            if (!al) { // Pode ter sido apagado
+                 alunoAtual = null;
+                 appData.ultimoAlunoId = null;
+                 alunoSelecionadoTituloEl.textContent = "Selecione um aluno";
+                 mostrarMediaSemestre(null); 
+                 mostrarAvaliacoesAluno(); // Limpa tabela
+                 desenharGrafico(null);
+                 mostrarFormularioAvaliacao();
+                 return;
+            }
+            alunoAtual = al;
+            appData.ultimoAlunoId = alunoId;
+            guardarDados();
+            mostrarAlunos(); // Atualiza seleção
+            alunoSelecionadoTituloEl.textContent = al.nome + " (N.º " + (al.numero || "-") + ")";
+            mostrarMediaSemestre(alunoAtual.id); // <-- NOVO
+            mostrarFormularioAvaliacao();
+            mostrarAvaliacoesAluno();
+            desenharGrafico(alunoAtual);
+        }
+
+        function mostrarParametrosTurma() {
+            listaParametrosEl.innerHTML = "";
+            if (!turmaAtual) return;
+            const params = obterParametrosDaTurma(turmaAtual);
+            params.forEach(p => {
+                const div = document.createElement("div");
+                div.textContent = p.nome + " (" + p.peso + "%)";
+                listaParametrosEl.appendChild(div);
+            });
+            mostrarInputsParametros();
+        }
+
+        function mostrarInputsParametros() {
+            inputsParametrosEl.innerHTML = "";
+            if (!turmaAtual) return;
+            const params = obterParametrosDaTurma(turmaAtual);
+            params.forEach(p => {
+                const wrap = document.createElement("div");
+                wrap.className = "param-item";
+                wrap.innerHTML = `
+                    <label>${p.nome} (${p.peso}%)</label>
+                    <input type="number" min="0" max="20" step="0.1" id="param_${p.id}" placeholder="0-20">
+                `;
+                inputsParametrosEl.appendChild(wrap);
+            });
+        }
+
+        function mostrarFormularioAvaliacao() {
+            // data por defeito: hoje
+            const hoje = new Date().toISOString().split("T")[0];
+            dataAvaliacaoEl.value = hoje;
+            observacoesEl.value = "";
+            if (!turmaAtual) {
+                 inputsParametrosEl.innerHTML = ""; // Limpa inputs se não houver turma
+                 notaFinalAtualEl.textContent = "Nota calculada: —";
+                 // Resetar botões
+                 idRegistoEmEdicao = null;
+                 btnRegistarAvaliacaoEl.style.display = "inline-flex";
+                 btnGuardarEdicaoEl.style.display = "none";
+                 btnCancelarEdicaoEl.style.display = "none";
+                 return;
+            };
+            const params = obterParametrosDaTurma(turmaAtual);
+            if (inputsParametrosEl.children.length !== params.length) {
+                 mostrarInputsParametros(); // Garante que os inputs certos estão visíveis
+            }
+            params.forEach(p => {
+                const inp = document.getElementById("param_" + p.id);
+                if (inp) inp.value = "";
+            });
+            notaFinalAtualEl.textContent = "Nota calculada: —";
+
+            // Resetar botões para modo de registo
+            idRegistoEmEdicao = null;
+            btnRegistarAvaliacaoEl.style.display = "inline-flex";
+            btnGuardarEdicaoEl.style.display = "none";
+            btnCancelarEdicaoEl.style.display = "none";
+        }
+
+        function obterAvaliacoesDoAluno(alunoId) {
+            if (!turmaAtual) return [];
+            if (!turmaAtual.avaliacoes) turmaAtual.avaliacoes = {};
+            const lista = turmaAtual.avaliacoes[alunoId] || [];
+            const semAtual = appData.semestreAtual;
+            return lista.filter(reg => reg.semestre === semAtual);
+        }
+
+        // --- INÍCIO NOVAS FUNÇÕES (Média) ---
+        function calcularMediaSemestre(alunoId) {
+            if (!turmaAtual) return null;
+            const regs = obterAvaliacoesDoAluno(alunoId);
+            
+            const notasValidas = regs
+                .map(r => r.notaFinal)
+                .filter(n => n !== null && n !== "" && !isNaN(parseFloat(n)));
+
+            if (notasValidas.length === 0) return null;
+
+            const soma = notasValidas.reduce((acc, nota) => acc + parseFloat(nota), 0);
+            const media = soma / notasValidas.length;
+            return Math.round(media * 10) / 10;
+        }
+
+        function mostrarMediaSemestre(alunoId) {
+            if (!alunoId) {
+                mediaSemestreAlunoEl.textContent = "Média do Semestre: —";
+                return;
+            }
+            const media = calcularMediaSemestre(alunoId);
+            if (media !== null) {
+                mediaSemestreAlunoEl.textContent = `Média do Semestre: ${media.toFixed(1)}`;
+            } else {
+                mediaSemestreAlunoEl.textContent = "Média do Semestre: —";
+            }
+        }
+        // --- FIM NOVAS FUNÇÕES (Média) ---
+
+        function mostrarAvaliacoesAluno() {
+            tabelaAvaliacoesEl.innerHTML = "";
+            if (!turmaAtual || !alunoAtual) {
+                tabelaAvaliacoesEl.innerHTML = "<tr><td colspan='5'>Sem dados.</td></tr>"; // Colspan atualizado
+                return;
+            }
+            const regs = obterAvaliacoesDoAluno(alunoAtual.id);
+            if (regs.length === 0) {
+                tabelaAvaliacoesEl.innerHTML = "<tr><td colspan='5'>Sem dados.</td></tr>"; // Colspan atualizado
+                return;
+            }
+            regs.sort((a, b) => b.data.localeCompare(a.data)); // Mais recentes primeiro
+            regs.forEach(reg => {
+                const tr = document.createElement("tr");
+                const listaParams = Object.keys(reg.valores).map(pid => {
+                    const paramObj = obterParametrosDaTurma(turmaAtual).find(p => p.id === pid);
+                    const nome = paramObj ? paramObj.nome : pid;
+                    return `<strong>${nome}</strong>: ${reg.valores[pid] ?? "-"}`;
+                }).join(" | ");
+                tr.innerHTML = `
+                    <td>${reg.data}</td>
+                    <td>${listaParams}</td>
+                    <td>${reg.notaFinal}</td>
+                    <td>${reg.observacoes || ""}</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                        <button class="btn-sec btn-icon btn-editar-registo" data-id="${reg.id}" title="Editar Registo">
+                            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4L18.5 2.5z"></path></svg>
+                        </button>
+                        <button class="btn-sec btn-icon btn-danger btn-apagar-registo" data-id="${reg.id}" title="Apagar Registo">
+                            <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </td>
+                `;
+                tabelaAvaliacoesEl.appendChild(tr);
+            });
+        }
+
+        function calcularNotaAtual() {
+            if (!turmaAtual) return null;
+            const params = obterParametrosDaTurma(turmaAtual);
+            let somaPesos = 0;
+            let soma = 0;
+            params.forEach(p => {
+                const inp = document.getElementById("param_" + p.id);
+                const val = inp && inp.value !== "" ? parseFloat(inp.value) : null;
+                if (val !== null && !isNaN(val)) {
+                    somaPesos += p.peso;
+                    soma += val * p.peso;
+                }
+            });
+            if (somaPesos === 0) return null;
+            const nota = soma / somaPesos;
+            return Math.round(nota * 10) / 10;
+        }
+
+        function registarAvaliacao() {
+            if (!turmaAtual || !alunoAtual) {
+                mostrarAlerta("Ação inválida", "Selecione primeiro uma turma e um aluno.");
+                return;
+            }
+            const data = dataAvaliacaoEl.value || new Date().toISOString().split("T")[0];
+            const obs = observacoesEl.value.trim();
+            const params = obterParametrosDaTurma(turmaAtual);
+            const valores = {};
+            let algumValor = false;
+            params.forEach(p => {
+                const inp = document.getElementById("param_" + p.id);
+                const val = inp && inp.value !== "" ? parseFloat(inp.value) : null;
+                if (val !== null && !isNaN(val)) {
+                    valores[p.id] = val;
+                    algumValor = true;
+                }
+            });
+            if (!algumValor) {
+                mostrarAlerta("Dados em falta", "Introduza pelo menos um valor de avaliação num dos parâmetros.");
+                return;
+            }
+            const nota = calcularNotaAtual();
+            const reg = {
+                id: gerarId("reg"), // Adicionar ID para futura edição/remoção
+                data: data,
+                semestre: appData.semestreAtual,
+                valores: valores,
+                notaFinal: nota !== null ? nota : "",
+                observacoes: obs
+            };
+            if (!turmaAtual.avaliacoes) turmaAtual.avaliacoes = {};
+            if (!turmaAtual.avaliacoes[alunoAtual.id]) turmaAtual.avaliacoes[alunoAtual.id] = [];
+            turmaAtual.avaliacoes[alunoAtual.id].push(reg);
+            guardarDados();
+            mostrarFormularioAvaliacao();
+            mostrarAvaliacoesAluno();
+            desenharGrafico(alunoAtual);
+            mostrarMediaSemestre(alunoAtual.id); // <-- NOVO
+        }
+
+
+        // --- NOVAS FUNÇÕES PARA EDITAR/APAGAR REGISTOS ---
+
+        function preencherFormParaEditar(registoId) {
+            if (!turmaAtual || !alunoAtual) return;
+            const reg = (turmaAtual.avaliacoes[alunoAtual.id] || []).find(r => r.id === registoId);
+            if (!reg) {
+                mostrarAlerta("Erro", "Não foi possível encontrar o registo.");
+                return;
+            }
+
+            idRegistoEmEdicao = registoId;
+
+            // Preencher o formulário
+            dataAvaliacaoEl.value = reg.data;
+            observacoesEl.value = reg.observacoes || "";
+            
+            const params = obterParametrosDaTurma(turmaAtual);
+            params.forEach(p => {
+                const inp = document.getElementById("param_" + p.id);
+                if (inp) {
+                    inp.value = reg.valores[p.id] || "";
+                }
+            });
+            
+            // Atualizar nota calculada
+            const nota = calcularNotaAtual();
+            if (nota !== null) {
+                notaFinalAtualEl.textContent = "Nota calculada: " + nota;
+            } else {
+                notaFinalAtualEl.textContent = "Nota calculada: —";
+            }
+
+            // Trocar botões
+            btnRegistarAvaliacaoEl.style.display = "none";
+            btnGuardarEdicaoEl.style.display = "inline-flex";
+            btnCancelarEdicaoEl.style.display = "inline-flex";
+            
+            // Scroll para o formulário
+            document.getElementById("formAvaliacao").scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function cancelarEdicao() {
+            mostrarFormularioAvaliacao(); // Limpa e restaura os botões
+        }
+        
+        function guardarEdicaoRegisto() {
+            if (!turmaAtual || !alunoAtual || !idRegistoEmEdicao) return;
+            
+            const reg = (turmaAtual.avaliacoes[alunoAtual.id] || []).find(r => r.id === idRegistoEmEdicao);
+            if (!reg) {
+                mostrarAlerta("Erro", "Não foi possível guardar. O registo original não foi encontrado.");
+                cancelarEdicao();
+                return;
+            }
+
+            // Obter valores (igual a registarAvaliacao)
+            const data = dataAvaliacaoEl.value || new Date().toISOString().split("T")[0];
+            const obs = observacoesEl.value.trim();
+            const params = obterParametrosDaTurma(turmaAtual);
+            const valores = {};
+            let algumValor = false;
+            params.forEach(p => {
+                const inp = document.getElementById("param_" + p.id);
+                const val = inp && inp.value !== "" ? parseFloat(inp.value) : null;
+                if (val !== null && !isNaN(val)) {
+                    valores[p.id] = val;
+                    algumValor = true;
+                }
+            });
+
+            if (!algumValor) {
+                mostrarAlerta("Dados em falta", "Introduza pelo menos um valor de avaliação.");
+                return;
+            }
+            const nota = calcularNotaAtual();
+
+            // Atualizar o registo existente
+            reg.data = data;
+            reg.observacoes = obs;
+            reg.valores = valores;
+            reg.notaFinal = nota !== null ? nota : "";
+
+            guardarDados();
+            
+            // Resetar e atualizar
+            cancelarEdicao(); // Limpa form e restaura botões
+            mostrarAvaliacoesAluno();
+            desenharGrafico(alunoAtual);
+            mostrarMediaSemestre(alunoAtual.id);
+        }
+
+        function apagarRegisto(registoId) {
+            if (!turmaAtual || !alunoAtual) return;
+            
+            mostrarConfirmacao("Apagar Registo", "Tem a certeza que deseja apagar este registo de avaliação? Esta ação é irreversível.", () => {
+                if (!turmaAtual.avaliacoes[alunoAtual.id]) return;
+                
+                turmaAtual.avaliacoes[alunoAtual.id] = turmaAtual.avaliacoes[alunoAtual.id].filter(r => r.id !== registoId);
+                
+                guardarDados();
+                
+                // Se o registo apagado era o que estava a ser editado, cancelar a edição
+                if (idRegistoEmEdicao === registoId) {
+                    cancelarEdicao();
+                }
+                
+                mostrarAvaliacoesAluno();
+                desenharGrafico(alunoAtual);
+                mostrarMediaSemestre(alunoAtual.id);
+            });
+        }
+        // --- FIM NOVAS FUNÇÕES ---
+
+
+        function desenharGrafico(aluno) {
+            const canvas = document.getElementById("graficoAluno");
+            const ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (!turmaAtual || !aluno) {
+                ctx.fillStyle = "#6b7280";
+                ctx.font = "12px system-ui";
+                ctx.fillText("Sem dados.", 10, 20);
+                return;
+            }
+            const params = obterParametrosDaTurma(turmaAtual);
+            const regs = obterAvaliacoesDoAluno(aluno.id);
+            if (regs.length === 0) {
+                ctx.fillStyle = "#6b7280";
+                ctx.font = "12px system-ui";
+                ctx.fillText("Sem dados.", 10, 20);
+                return;
+            }
+            const medias = {};
+            params.forEach(p => {
+                medias[p.id] = { soma: 0, qtd: 0 };
+            });
+            regs.forEach(reg => {
+                for (const pid in reg.valores) {
+                    if (medias[pid]) {
+                        medias[pid].soma += reg.valores[pid];
+                        medias[pid].qtd += 1;
+                    }
+                }
+            });
+            // calcular máximos
+            const labels = [];
+            const valores = [];
+            params.forEach(p => {
+                labels.push(p.nome);
+                const m = medias[p.id];
+                const med = m.qtd > 0 ? m.soma / m.qtd : 0;
+                valores.push(med);
+            });
+            const margemEsq = 30;
+            const margemInferior = 40;
+            const larguraGraf = canvas.width - margemEsq - 20;
+            const alturaGraf = canvas.height - margemInferior - 10;
+            // eixo
+            ctx.strokeStyle = "#d1d5db";
+            ctx.beginPath();
+            ctx.moveTo(margemEsq, 10);
+            ctx.lineTo(margemEsq, 10 + alturaGraf);
+            ctx.lineTo(margemEsq + larguraGraf, 10 + alturaGraf);
+            ctx.stroke();
+            const maxValor = 20;
+            const n = valores.length;
+            const barW = (larguraGraf - (n + 1) * 6) / n;
+            valores.forEach((val, i) => {
+                const x = margemEsq + 6 + i * (barW + 6);
+                const h = (val / maxValor) * alturaGraf;
+                const y = 10 + alturaGraf - h;
+                ctx.fillStyle = "#0061a8";
+                ctx.fillRect(x, y, barW, h);
+                ctx.fillStyle = "#000";
+                ctx.font = "10px system-ui";
+                ctx.fillText(val.toFixed(1), x, y - 2);
+                ctx.fillText(labels[i].slice(0, 12), x, canvas.height - 25);
+            });
+            ctx.fillStyle = "#000";
+            ctx.font = "11px system-ui";
+            ctx.fillText("Média por parâmetro", margemEsq, 8);
+        }
+
+        // eventos
+        document.getElementById("btnRegistarAvaliacao").addEventListener("click", registarAvaliacao);
+        btnGuardarEdicaoEl.addEventListener("click", guardarEdicaoRegisto); // <-- NOVO
+        btnCancelarEdicaoEl.addEventListener("click", cancelarEdicao); // <-- NOVO
+        
+        // Evento para atualizar nota calculada
+        inputsParametrosEl.addEventListener("input", () => {
+            const nota = calcularNotaAtual();
+            if (nota !== null) {
+                notaFinalAtualEl.textContent = "Nota calculada: " + nota;
+            } else {
+                notaFinalAtualEl.textContent = "Nota calculada: —";
+            }
+        });
+
+        // Evento para a barra de pesquisa de alunos <-- NOVO
+        pesquisaAlunosEl.addEventListener("input", () => {
+            mostrarAlunos();
+        });
+
+        // Eventos para botões na tabela de registos (Delegação de eventos) // <-- NOVO
+        tabelaAvaliacoesEl.addEventListener("click", (e) => {
+            const btnEditar = e.target.closest(".btn-editar-registo");
+            if (btnEditar) {
+                e.preventDefault();
+                preencherFormParaEditar(btnEditar.dataset.id);
+                return;
+            }
+
+            const btnApagar = e.target.closest(".btn-apagar-registo");
+            if (btnApagar) {
+                e.preventDefault();
+                apagarRegisto(btnApagar.dataset.id);
+                return;
+            }
+        });
+
+        document.getElementById("btnNovaTurma").addEventListener("click", () => {
+            idTurmaEmEdicao = null;
+            document.getElementById("modalTurmaTitulo").textContent = "Nova Turma";
+            document.getElementById("novaTurmaNome").value = "";
+            document.getElementById("novaTurmaAno").value = "7.º";
+            document.getElementById("modalTurma").style.display = "flex";
+        });
+
+        function abrirModalEditarTurma(turmaId) {
+            const turma = obterTurmaPorId(turmaId);
+            if (!turma) return;
+            idTurmaEmEdicao = turmaId;
+            document.getElementById("modalTurmaTitulo").textContent = "Editar Turma";
+            document.getElementById("novaTurmaNome").value = turma.nome;
+            document.getElementById("novaTurmaAno").value = turma.ano || "7.º";
+            document.getElementById("modalTurma").style.display = "flex";
+        }
+
+        function fecharModalTurma() {
+            idTurmaEmEdicao = null;
+            document.getElementById("modalTurma").style.display = "none";
+        }
+
+        function guardarTurma() {
+            const nome = document.getElementById("novaTurmaNome").value.trim();
+            const ano = document.getElementById("novaTurmaAno").value;
+            if (!nome) {
+                mostrarAlerta("Dados em falta", "Indique o nome da turma.");
+                return;
+            }
+
+            if (idTurmaEmEdicao) {
+                // Editar
+                const turma = obterTurmaPorId(idTurmaEmEdicao);
+                if (turma) {
+                    turma.nome = nome;
+                    turma.ano = ano;
+                }
+                guardarDados();
+                fecharModalTurma();
+                mostrarTurmas();
+                if (turmaAtual && turmaAtual.id === idTurmaEmEdicao) { // Atualiza titulo se a turma editada for a atual
+                    tituloTurmaAtualEl.textContent = turmaAtual.nome + " (" + turmaAtual.ano + ")";
+                }
+            } else {
+                // Criar
+                const turma = {
+                    id: gerarId("turma"),
+                    nome: nome,
+                    ano: ano,
+                    parametros: null,
+                    alunos: [],
+                    avaliacoes: {}
+                };
+                appData.turmas.push(turma);
+                // MELHORIA: Selecionar turma automaticamente ao criar
+                guardarDados(); // Guardar antes de selecionar
+                selecionarTurma(turma.id); // Auto-seleciona a nova turma
+                fecharModalTurma();
+                // As chamadas abaixo são agora feitas por selecionarTurma()
+                // appData.ultimaTurmaId = turma.id;
+                // guardarDados();
+                // fecharModalTurma();
+                // mostrarTurmas();
+            }
+            
+            // Removido de cá porque já é tratado
+            // guardarDados();
+            // fecharModalTurma();
+            // mostrarTurmas();
+            // if (turmaAtual) { // Atualiza titulo se a turma editada for a atual
+            //      tituloTurmaAtualEl.textContent = turmaAtual.nome + " (" + turmaAtual.ano + ")";
+            // }
+        }
+
+        document.getElementById("btnNovoAluno").addEventListener("click", () => {
+            if (!turmaAtual) {
+                mostrarAlerta("Ação inválida", "Selecione primeiro uma turma.");
+                return;
+            }
+            idAlunoEmEdicao = null;
+            document.getElementById("modalAlunoTitulo").textContent = "Novo Aluno";
+            document.getElementById("novoAlunoNumero").value = (turmaAtual.alunos.length > 0 ? Math.max(...turmaAtual.alunos.map(a => a.numero || 0)) : 0) + 1;
+            document.getElementById("novoAlunoNome").value = "";
+            document.getElementById("modalAluno").style.display = "flex";
+        });
+
+        function abrirModalEditarAluno(alunoId) {
+            if (!turmaAtual) return;
+            const aluno = turmaAtual.alunos.find(a => a.id === alunoId);
+            if (!aluno) return;
+
+            idAlunoEmEdicao = alunoId;
+            document.getElementById("modalAlunoTitulo").textContent = "Editar Aluno";
+            document.getElementById("novoAlunoNumero").value = aluno.numero || "";
+            document.getElementById("novoAlunoNome").value = aluno.nome;
+            document.getElementById("modalAluno").style.display = "flex";
+        }
+
+        function fecharModalAluno() {
+            idAlunoEmEdicao = null;
+            document.getElementById("modalAluno").style.display = "none";
+        }
+
+        function guardarAluno() {
+            if (!turmaAtual) return;
+            const numero = parseInt(document.getElementById("novoAlunoNumero").value, 10);
+            const nome = document.getElementById("novoAlunoNome").value.trim();
+            if (!nome) {
+                mostrarAlerta("Dados em falta", "Indique o nome do aluno.");
+                return;
+            }
+
+            const numValido = isNaN(numero) ? null : numero;
+
+            if (idAlunoEmEdicao) {
+                // Editar
+                const aluno = turmaAtual.alunos.find(a => a.id === idAlunoEmEdicao);
+                 if (aluno) {
+                    aluno.nome = nome;
+                    aluno.numero = numValido;
+                 }
+                 if(alunoAtual && alunoAtual.id === idAlunoEmEdicao) {
+                     alunoSelecionadoTituloEl.textContent = nome + " (N.º " + (numValido || "-") + ")";
+                 }
+
+            } else {
+                // Criar
+                turmaAtual.alunos.push({
+                    id: gerarId("aluno"),
+                    numero: numValido,
+                    nome: nome
+                });
+                mostrarTurmas(); // Atualiza contagem de alunos
+            }
+            
+            guardarDados();
+            fecharModalAluno();
+            mostrarAlunos();
+        }
+
+        // importar turmas
+        document.getElementById("btnImportarTurmas").addEventListener("click", () => {
+            document.getElementById("modalImportar").style.display = "flex";
+            document.getElementById("textoImportar").value = "";
+        });
+
+        function fecharModalImportar() {
+            document.getElementById("modalImportar").style.display = "none";
+        }
+
+        function executarImportacao() {
+            const texto = document.getElementById("textoImportar").value.trim();
+            if (!texto) {
+                mostrarAlerta("Dados em falta", "Cole o texto CSV na área indicada.");
+                return;
+            }
+            const linhas = texto.split(/\r?\n/).filter(l => l.trim() !== "");
+            const turmasMap = {};
+            linhas.forEach(l => {
+                const partes = l.split(";");
+                let p = partes;
+                if (partes.length < 3) {
+                    const partes2 = l.split(",");
+                    p = partes2;
+                }
+                if (p.length < 3) return;
+                const nomeTurma = p[0].trim();
+                const numero = parseInt(p[1].trim(), 10);
+                const nomeAluno = p[2].trim();
+                if (!turmasMap[nomeTurma]) {
+                    turmasMap[nomeTurma] = [];
+                }
+                turmasMap[nomeTurma].push({
+                    numero: isNaN(numero) ? null : numero,
+                    nome: nomeAluno
+                });
+            });
+            Object.keys(turmasMap).forEach(nomeTurma => {
+                // verifica se já existe
+                let turma = appData.turmas.find(t => t.nome === nomeTurma);
+                if (!turma) {
+                    turma = {
+                        id: gerarId("turma"),
+                        nome: nomeTurma,
+                        ano: "",
+                        parametros: null,
+                        alunos: [],
+                        avaliacoes: {}
+                    };
+                    appData.turmas.push(turma);
+                }
+                turmasMap[nomeTurma].forEach(al => {
+                    turma.alunos.push({
+                        id: gerarId("aluno"),
+                        numero: al.numero,
+                        nome: al.nome
+                    });
+                });
+            });
+            guardarDados();
+            fecharModalImportar();
+            mostrarTurmas();
+        }
+
+        // editar parâmetros
+        document.getElementById("btnEditarParametros").addEventListener("click", () => {
+            if (!turmaAtual) {
+                mostrarAlerta("Ação inválida", "Selecione primeiro uma turma.");
+                return;
+            }
+            abrirEditorParametros();
+        });
+
+        function abrirEditorParametros() {
+            const params = obterParametrosDaTurma(turmaAtual).map(p => Object.assign({}, p));
+            const cont = document.getElementById("editorParametros");
+            cont.innerHTML = "";
+            params.forEach((p, idx) => {
+                const linha = document.createElement("div");
+                linha.style.display = "flex";
+                linha.style.gap = "6px";
+                linha.style.marginBottom = "6px";
+                linha.innerHTML = `
+                    <input type="text" data-idx="${idx}" class="param-nome" value="${p.nome}" style="flex:1;">
+                    <input type="number" data-idx="${idx}" class="param-peso" value="${p.peso}" min="0" max="100" step="1" style="width:70px;">
+                    <button class="btn-sec btn-icon" data-idx="${idx}" title="Remover Parâmetro">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                `;
+                cont.appendChild(linha);
+            });
+            document.getElementById("modalParametros").style.display = "flex";
+        }
+
+        function fecharModalParametros() {
+            document.getElementById("modalParametros").style.display = "none";
+        }
+
+        function adicionarParametroEditor() {
+            const cont = document.getElementById("editorParametros");
+            const idx = cont.children.length;
+            const linha = document.createElement("div");
+            linha.style.display = "flex";
+            linha.style.gap = "6px";
+            linha.style.marginBottom = "6px";
+            linha.innerHTML = `
+                <input type="text" data-idx="${idx}" class="param-nome" value="Novo parâmetro" style="flex:1;">
+                <input type="number" data-idx="${idx}" class="param-peso" value="10" min="0" max="100" step="1" style="width:70px;">
+                <button class="btn-sec btn-icon" data-idx="${idx}" title="Remover Parâmetro">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            `;
+            cont.appendChild(linha);
+        }
+
+        document.getElementById("editorParametros").addEventListener("click", (e) => {
+            if (e.target.closest("button")) { 
+                e.target.closest("button").parentElement.remove();
+            }
+        });
+
+        function guardarParametrosTurma() {
+            const cont = document.getElementById("editorParametros");
+            const linhas = Array.from(cont.children);
+            const novos = [];
+            let somaPesos = 0;
+            linhas.forEach((linha, index) => {
+                const nome = linha.querySelector(".param-nome").value.trim();
+                const peso = parseInt(linha.querySelector(".param-peso").value, 10) || 0;
+                if(nome && peso > 0) {
+                    const id = (obterParametrosDaTurma(turmaAtual)[index] || {}).id || "param_" + gerarId("");
+                    novos.push({
+                        id: id,
+                        nome: nome,
+                        peso: peso
+                    });
+                    somaPesos += peso;
+                }
+            });
+
+            if (somaPesos !== 100 && novos.length > 0) {
+                 mostrarAlerta("Pesos Inválidos", "A soma dos pesos (" + somaPesos + ") deve ser 100.");
+                 return;
+            }
+
+            turmaAtual.parametros = novos;
+            guardarDados();
+            fecharModalParametros();
+            mostrarParametrosTurma();
+            mostrarFormularioAvaliacao(); // Atualiza inputs de avaliação
+        }
+
+        // exportar backup
+        document.getElementById("btnExportarBackup").addEventListener("click", () => {
+            const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "backup_avaliacao_portugues.json";
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        // importar backup
+        document.getElementById("inputImportarBackup").addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const obj = JSON.parse(ev.target.result);
+                    // Validação simples
+                    if (obj && typeof obj.versao !== 'undefined' && Array.isArray(obj.turmas)) {
+                        appData = obj;
+                        guardarDados();
+                        atualizarTudo();
+                        mostrarAlerta("Sucesso", "Backup importado com sucesso.");
+                    } else {
+                         mostrarAlerta("Erro", "O ficheiro não parece ser um backup válido.");
+                    }
+                } catch (err) {
+                    mostrarAlerta("Erro", "Ficheiro inválido ou corrompido.");
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = null; // Permite re-importar o mesmo ficheiro
+        });
+
+        // exportar resultados da turma (CSV)
+        document.getElementById("btnExportarResultadosTurma").addEventListener("click", () => {
+            if (!turmaAtual) {
+                mostrarAlerta("Ação inválida", "Selecione primeiro uma turma.");
+                return;
+            }
+            const linhas = [];
+            linhas.push("Turma;Aluno;N.º;Data;Semestre;Parâmetro;Valor;Nota final;Observações");
+            turmaAtual.alunos.forEach(al => {
+                const regs = turmaAtual.avaliacoes && turmaAtual.avaliacoes[al.id] ? turmaAtual.avaliacoes[al.id] : [];
+                if (regs.length === 0) {
+                    linhas.push(`${turmaAtual.nome};${al.nome};${al.numero || ""};;;;;`);
+                } else {
+                    regs.forEach(reg => {
+                        const params = Object.keys(reg.valores);
+                        if (params.length === 0) {
+                            linhas.push(`${turmaAtual.nome};${al.nome};${al.numero || ""};${reg.data};${reg.semestre};;;;${reg.observacoes || ""}`);
+                        } else {
+                            params.forEach(pid => {
+                                const pObj = obterParametrosDaTurma(turmaAtual).find(p => p.id === pid) || { nome: pid };
+                                linhas.push(`${turmaAtual.nome};${al.nome};${al.numero || ""};${reg.data};${reg.semestre};${pObj.nome};${reg.valores[pid]};${reg.notaFinal || ""};${(reg.observacoes || "").replace(/;/g, ",")}`);
+                            });
+                        }
+                    });
+                }
+            });
+            // Adiciona \uFEFF (BOM) para compatibilidade Excel com UTF-8
+            const blob = new Blob(["\uFEFF" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "resultados_" + turmaAtual.nome.replace(/\s+/g, "_") + ".csv";
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        // exportar aluno
+        document.getElementById("btnExportarAluno").addEventListener("click", () => {
+            if (!turmaAtual || !alunoAtual) {
+                mostrarAlerta("Ação inválida", "Selecione primeiro uma turma e um aluno.");
+                return;
+            }
+            const regs = turmaAtual.avaliacoes && turmaAtual.avaliacoes[alunoAtual.id] ? turmaAtual.avaliacoes[alunoAtual.id] : [];
+            const linhas = [];
+            linhas.push("Turma;Aluno;N.º;Data;Semestre;Parâmetro;Valor;Nota final;Observações");
+            if (regs.length === 0) {
+                linhas.push(`${turmaAtual.nome};${alunoAtual.nome};${alunoAtual.numero || ""};;;;;`);
+            } else {
+                regs.forEach(reg => {
+                    const params = Object.keys(reg.valores);
+                    if (params.length === 0) {
+                        linhas.push(`${turmaAtual.nome};${alunoAtual.nome};${alunoAtual.numero || ""};${reg.data};${reg.semestre};;;;${reg.observacoes || ""}`);
+                    } else {
+                        params.forEach(pid => {
+                            const pObj = obterParametrosDaTurma(turmaAtual).find(p => p.id === pid) || { nome: pid };
+                            linhas.push(`${turmaAtual.nome};${alunoAtual.nome};${alunoAtual.numero || ""};${reg.data};${reg.semestre};${pObj.nome};${reg.valores[pid]};${reg.notaFinal || ""};${(reg.observacoes || "").replace(/;/g, ",")}`);
+                        });
+                    }
+                });
+            }
+             // Adiciona \uFEFF (BOM) para compatibilidade Excel com UTF-8
+            const blob = new Blob(["\uFEFF" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "aluno_" + alunoAtual.nome.replace(/\s+/g, "_") + ".csv";
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        // apagar registos de um aluno
+        document.getElementById("btnApagarAvaliacaoAluno").addEventListener("click", () => {
+            if (!turmaAtual || !alunoAtual) {
+                mostrarAlerta("Ação inválida", "Selecione um aluno.");
+                return;
+            }
+            
+            mostrarConfirmacao("Apagar Registos", "Tem a certeza que deseja apagar todos os registos deste aluno no semestre atual? Esta ação é irreversível.", () => {
+                if (!turmaAtual.avaliacoes) turmaAtual.avaliacoes = {};
+                const todos = turmaAtual.avaliacoes[alunoAtual.id] || [];
+                turmaAtual.avaliacoes[alunoAtual.id] = todos.filter(r => r.semestre !== appData.semestreAtual);
+                guardarDados();
+                mostrarAvaliacoesAluno();
+                desenharGrafico(alunoAtual);
+                mostrarMediaSemestre(alunoAtual.id); // <-- NOVO
+            });
+        });
+
+        function atualizarTudo() {
+            // semestre botões
+            if (appData.semestreAtual === "1") {
+                document.getElementById("btnSem1").classList.add("ativo");
+                document.getElementById("btnSem2").classList.remove("ativo");
+            } else {
+                document.getElementById("btnSem2").classList.add("ativo");
+                document.getElementById("btnSem1").classList.remove("ativo");
+            }
+
+            // turmas
+            if (appData.ultimaTurmaId) {
+                turmaAtual = obterTurmaPorId(appData.ultimaTurmaId);
+            }
+            
+            if (!turmaAtual) { // Se a turma guardada não existe (ex: foi apagada)
+                 turmaAtual = appData.turmas.length > 0 ? appData.turmas[0] : null;
+                 appData.ultimaTurmaId = turmaAtual ? turmaAtual.id : null;
+            }
+
+
+            mostrarTurmas();
+            mostrarAlunos();
+            mostrarParametrosTurma();
+
+            let alunoEncontrado = false;
+            if (turmaAtual && appData.ultimoAlunoId) {
+                const al = turmaAtual.alunos.find(a => a.id === appData.ultimoAlunoId);
+                if (al) {
+                    selecionarAluno(al.id);
+                    alunoEncontrado = true;
+                }
+            }
+            
+            if (!alunoEncontrado) {
+                alunoAtual = null;
+                appData.ultimoAlunoId = null;
+                alunoSelecionadoTituloEl.textContent = "Selecione um aluno";
+                mostrarMediaSemestre(null); // <-- NOVO
+                mostrarAvaliacoesAluno(); // Limpa a tabela
+                desenharGrafico(null); // Limpa o gráfico
+                mostrarFormularioAvaliacao(); // Limpa o formulário
+            }
+        }
+
+        // chamada inicial
+        atualizarTudo();
+    </script>
+</body>
+</html>
